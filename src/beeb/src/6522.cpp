@@ -2,6 +2,7 @@
 #include <shared/debug.h>
 #include <stdio.h>
 #include <beeb/6522.h>
+#include <beeb/StateSerialiser.h>
 #include <string.h>
 #include <beeb/Trace.h>
 #include <6502/6502.h>
@@ -916,6 +917,50 @@ void R6522::TickControlPhi2TrailingEdge(Port *port,
     //              port->p,
     //              BINARY_BYTE_STRINGS[port->p],
     //              port->p>=32&&port->p<127?(char)port->p:'?');
+}
+
+//////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////
+
+void R6522::Visit(StateSerialiser *s) {
+    StateSerialiserChunk chunk(s, "6522", 1);
+
+    for (Port *port : {&this->a, &this->b}) {
+        s->U8(&port->or_);
+        s->U8(&port->ddr);
+        s->U8(&port->p);
+        s->U8(&port->p_latch);
+        s->U8(&port->c1);
+        s->U8(&port->old_c1);
+        s->U8(&port->c2);
+        s->U8(&port->old_c2);
+        s->U8(&port->pulse);
+    }
+
+    s->U8(&this->ifr.value);
+    s->U8(&this->ier.value);
+
+    s->U8(&m_t1ll);
+    s->U8(&m_t1lh);
+    s->U8(&m_t2ll);
+    s->U8(&m_t2lh);
+    s->U8(&m_sr);
+    s->U8(&m_acr.value);
+    s->U8(&m_pcr.value);
+
+    s->U16(&m_t1);
+    s->Bool(&m_t1_reload);
+    s->Bool(&m_t1_pending);
+    s->Bool(&m_t1_timeout);
+
+    s->U16(&m_t2);
+    s->Bool(&m_t2_reload);
+    s->Bool(&m_t2_pending);
+    s->Bool(&m_t2_timeout);
+    s->Bool(&m_t2_count);
+
+    s->U8(&m_t1_pb7);
+    s->U8(&m_old_pb);
 }
 
 //////////////////////////////////////////////////////////////////////////

@@ -5,6 +5,7 @@
 //////////////////////////////////////////////////////////////////////////
 
 class Trace;
+class StateSerialiser;
 
 //////////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////
@@ -132,6 +133,10 @@ class MC146818 {
     void SetTime(int year, int month, int day_of_month, int day_of_week, int hours_24h, int minutes, int seconds);
 
     uint8_t Read();
+
+    // Save/load state. The trace pointer and NVRAM change callback are
+    // runtime-only, and are left alone.
+    void Visit(StateSerialiser *s);
 
     uint8_t GetAddress() const;
 

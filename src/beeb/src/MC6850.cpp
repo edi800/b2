@@ -1,5 +1,6 @@
 #include <shared/system.h>
 #include <shared/debug.h>
+#include <beeb/StateSerialiser.h>
 #include <beeb/MC6850.h>
 #include <6502/6502.h>
 #include <beeb/Trace.h>
@@ -423,3 +424,39 @@ void MC6850::UpdateIRQs() {
     this->irq.bits.rx = m_irq.bits.rx & m_control.bits.rx_irq_en;
     this->irq.bits.tx = m_irq.bits.tx && m_control.bits.transmitter_control == MC6850TransmitterControl_nRTS0_TxIRQ;
 }
+
+void MC6850::Visit(StateSerialiser *s) {
+    StateSerialiserChunk chunk(s, "6850", 1);
+
+    s->U8(&this->irq.value);
+
+    s->U8(&m_irq.value);
+    s->Bool(&m_not_dcd);
+    s->Bool(&m_not_cts);
+    s->U8(&m_control.value);
+    s->U8(&m_status.value);
+    s->U8(&m_tdr);
+    s->U8(&m_rdr);
+    s->Bool(&m_old_not_dcd);
+
+    s->U8(&m_rx_clock);
+    s->U8(&m_rx_parity);
+    s->U8(&m_rx_data);
+    s->U8(&m_rx_mask);
+    s->Bool(&m_rx_parity_error);
+    s->Bool(&m_rx_framing_error);
+    s->U8(&m_rx_ovrn);
+    s->Enum32(&m_rx_state);
+
+    s->U8(&m_tx_clock);
+    s->U8(&m_tx_data);
+    s->U8(&m_tx_mask);
+    s->U8(&m_tx_parity);
+    s->U8(&m_tx_tdre);
+    s->Enum32(&m_tx_state);
+
+    s->U8(&m_clock_mask);
+}
+
+//////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////

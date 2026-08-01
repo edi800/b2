@@ -11,6 +11,8 @@
 #include <cstdint>
 #include <cstdio>
 
+class StateSerialiser;
+
 //////////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////
 
@@ -23,6 +25,10 @@ class MMFS {
     MMFS();
 
     void Reset();
+
+    // Save/load state. The card image itself lives on disk and is referred to
+    // by path, so it isn't part of the saved state.
+    void Visit(StateSerialiser *s);
     void SetImagePath(const std::string &path);
     std::string GetImagePath() const;
     void SetDebug(bool debug);

@@ -1,5 +1,6 @@
 #include <shared/system.h>
 #include <beeb/DiscInterface.h>
+#include <beeb/StateSerialiser.h>
 #include <string.h>
 #include <beeb/BBCMicro.h>
 #include <6502/6502.h>
@@ -39,6 +40,13 @@
 //////////////////////////////////////////////////////////////////////////
 
 DiscInterfaceExtraHardwareState ::~DiscInterfaceExtraHardwareState() {
+}
+
+//////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////
+
+void DiscInterfaceExtraHardwareState::Visit(StateSerialiser *s) {
+    (void)s;
 }
 
 //////////////////////////////////////////////////////////////////////////
@@ -361,6 +369,28 @@ class DiscInterfaceChallengerState : public DiscInterfaceExtraHardwareState {
     ~DiscInterfaceChallengerState() {
         for (size_t i = 0; i < m_chunks.size(); ++i) {
             this->DecLockedChunkRef(i, UniqueLock<Mutex>(m_chunks[i]->mutex));
+        }
+    }
+
+    void Visit(StateSerialiser *s) override {
+        StateSerialiserChunk chunk(s, "chal", 1);
+
+        s->U16(&m_page.w);
+
+        // The number of chunks follows from the interface type, so it's
+        // checked rather than restored - a 256K state mustn't load into a
+        // 512K machine, or vice versa.
+        uint64_t num_chunks = m_chunks.size();
+        s->U64(&num_chunks);
+
+        if (s->IsLoading() && num_chunks != m_chunks.size()) {
+            s->SetError("saved state has the wrong amount of Challenger RAM");
+            return;
+        }
+
+        for (ChallengerRAMChunk *ram_chunk : m_chunks) {
+            UniqueLock<Mutex> lock(ram_chunk->mutex);
+            s->Bytes(ram_chunk->data, sizeof ram_chunk->data);
         }
     }
 

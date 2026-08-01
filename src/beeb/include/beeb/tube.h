@@ -12,6 +12,7 @@ static constexpr size_t TUBE_FIFO1_SIZE_BYTES = 24;
 //////////////////////////////////////////////////////////////////////////
 
 union M6502Word;
+class StateSerialiser;
 #if BBCMICRO_TRACE
 class Trace;
 class TraceEventType;
@@ -172,6 +173,9 @@ struct TubeWriteStatusEvent {
 //////////////////////////////////////////////////////////////////////////
 
 void ResetTube(Tube *t);
+
+// Save/load state. The trace pointer is runtime-only, and is left alone.
+void VisitTube(Tube *t, StateSerialiser *s);
 #if BBCMICRO_TRACE
 void SetTubeTrace(Tube *t, Trace *trace);
 #endif

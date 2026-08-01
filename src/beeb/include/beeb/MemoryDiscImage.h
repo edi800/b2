@@ -9,6 +9,7 @@
 
 struct LogSet;
 struct DiscGeometry;
+class StateSerialiser;
 
 //////////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////
@@ -53,6 +54,12 @@ class MemoryDiscImage : public DiscImage {
 
     bool GetDiscSectorSize(size_t *size, uint8_t side, uint8_t track, uint8_t sector, bool double_density) const override;
     bool IsWriteProtected() const override;
+
+    // Save/load for saved states. The disc contents are embedded in the state,
+    // so a saved state doesn't depend on the original disc image file still
+    // being there, or still having the same contents.
+    void SaveToSerialiser(StateSerialiser *s) const;
+    static std::shared_ptr<MemoryDiscImage> CreateFromSerialiser(StateSerialiser *s);
 
   protected:
   private:

@@ -3,6 +3,7 @@
 #include <6502/6502.h>
 #include <string.h>
 #include <beeb/crtc.h>
+#include <beeb/StateSerialiser.h>
 #include <beeb/Trace.h>
 
 #include <shared/enum_def.h>
@@ -411,6 +412,43 @@ void CRTC::SetTrace(Trace *t,
     m_trace_scanlines_separators = trace_scanlines_separators;
 }
 #endif
+
+//////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////
+
+void CRTC::Visit(StateSerialiser *s) {
+    StateSerialiserChunk chunk(s, "crtc", 1);
+
+    s->Bytes(m_registers.values, sizeof m_registers.values);
+    s->U8(&m_address);
+    s->U8(&m_num_frames);
+
+    s->U8(&m_st.column);
+    s->U8(&m_st.row);
+    s->U8(&m_st.raster);
+    s->S8(&m_st.vsync_counter);
+    s->S8(&m_st.hsync_counter);
+    s->S8(&m_st.vadj_counter);
+    s->Bool(&m_st.hdisp);
+    s->Bool(&m_st.vdisp);
+    s->U16(&m_st.line_addr.w);
+    s->U16(&m_st.next_line_addr.w);
+    s->U16(&m_st.char_addr.w);
+    s->U32(&m_st.num_updates);
+    s->U8(&m_st.skewed_display);
+    s->U8(&m_st.skewed_cudisp);
+    s->Bool(&m_st.check_vadj);
+    s->Bool(&m_st.in_vadj);
+    s->Bool(&m_st.end_of_vadj_latched);
+    s->Bool(&m_st.had_vsync_this_row);
+    s->Bool(&m_st.end_of_main_latched);
+    s->Bool(&m_st.do_even_frame_logic);
+    s->Bool(&m_st.first_scanline);
+    s->Bool(&m_st.in_dummy_raster);
+    s->Bool(&m_st.end_of_frame_latched);
+    s->Bool(&m_st.cursor);
+    s->Bool(&m_st.old_lightpen);
+}
 
 //////////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////

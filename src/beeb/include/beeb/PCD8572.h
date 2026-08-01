@@ -15,6 +15,7 @@
 //////////////////////////////////////////////////////////////////////////
 
 class Trace;
+class StateSerialiser;
 #if PCD8572_MOS510_DEBUG
 struct M6502; //temp
 #endif
@@ -72,6 +73,10 @@ struct PCD8572 {
 void SetPCD8572Trace(PCD8572 *p, Trace *t);
 #endif
 void UpdatePCD8572(PCD8572 *p, bool clk, bool data);
+
+// Save/load state. The trace pointer and NVRAM changed callback are
+// runtime-only, and are left alone.
+void VisitPCD8572(PCD8572 *p, StateSerialiser *s);
 
 //////////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////

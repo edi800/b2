@@ -33,6 +33,19 @@ endif()
 ##########################################################################
 ##########################################################################
 
+add_executable(test_state_serialisation test_state_serialisation.cpp)
+target_compile_definitions(test_state_serialisation PRIVATE
+  -Db2_SOURCE_DIR="${b2_SOURCE_DIR}"
+  -DTEST_OUTPUT_FOLDER="${CMAKE_BINARY_DIR}/b2_tests_output")
+b2_target_boilerplate(test_state_serialisation SANITIZERS)
+target_link_libraries(test_state_serialisation PRIVATE shared_lib 6502_lib beeb_lib)
+add_test(
+  NAME beeb/test_state_serialisation
+  COMMAND $<TARGET_FILE:test_state_serialisation>)
+
+##########################################################################
+##########################################################################
+
 add_executable(test_beeb
   test_beeb.cpp test_beeb.inl)
 target_compile_definitions(test_beeb PRIVATE

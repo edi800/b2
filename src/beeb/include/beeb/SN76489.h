@@ -8,6 +8,7 @@
 
 class Trace;
 class TraceEventType;
+class StateSerialiser;
 
 //////////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////
@@ -51,6 +52,9 @@ class SN76489 {
     void Fixup(const SN76489 *src);
 
     Output Update(bool write, uint8_t value);
+
+    // Save/load state. The trace pointer is runtime-only, and is left alone.
+    void Visit(StateSerialiser *s);
 
 #if BBCMICRO_TRACE
     void SetTrace(Trace *t);

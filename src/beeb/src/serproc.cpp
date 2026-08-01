@@ -1,5 +1,6 @@
 #include <shared/system.h>
 #include <beeb/serproc.h>
+#include <beeb/StateSerialiser.h>
 #include <6502/6502.h>
 #include <beeb/MC6850.h>
 #include <beeb/conf.h>
@@ -162,3 +163,16 @@ bool SERPROC::IsMotorOn() const {
 void SERPROC::Link(MC6850 *acia) {
     m_acia = acia;
 }
+
+void SERPROC::Visit(StateSerialiser *s) {
+    StateSerialiserChunk chunk(s, "serp", 1);
+
+    s->U8(&m_control.value);
+    s->U8(&m_clock);
+    s->U8(&m_tx_clock_mask);
+    s->U8(&m_rx_clock_mask);
+    s->U8(&m_tx_byte);
+}
+
+//////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////

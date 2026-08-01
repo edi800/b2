@@ -13,6 +13,7 @@
 
 union M6502Word;
 class MC6850;
+class StateSerialiser;
 #if BBCMICRO_TRACE
 class Trace;
 #endif
@@ -88,6 +89,10 @@ class SERPROC {
     static void Write(void *serproc, M6502Word addr, uint8_t value);
 
     void Update();
+
+    // Save/load state. The source, sink and ACIA links are runtime-only, and
+    // are left alone.
+    void Visit(StateSerialiser *s);
 
 #if BBCMICRO_TRACE
     void SetTrace(Trace *t);

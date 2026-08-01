@@ -5,6 +5,7 @@
 //////////////////////////////////////////////////////////////////////////
 
 union VideoDataUnitPixels;
+class StateSerialiser;
 
 #include "conf.h"
 
@@ -39,6 +40,9 @@ class SAA5050 {
     void EndOfLine();
 
     void VSync();
+
+    // Save/load state.
+    void Visit(StateSerialiser *s);
 
   protected:
   private:

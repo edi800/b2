@@ -1,6 +1,7 @@
 #include <shared/system.h>
 #include <shared/debug.h>
 #include <beeb/SN76489.h>
+#include <beeb/StateSerialiser.h>
 #include <string.h>
 #include <stdio.h>
 #include <beeb/Trace.h>
@@ -217,6 +218,25 @@ uint8_t SN76489::NextPeriodicNoiseBit() {
     uint8_t result = m_state.noise_seed & 1;
     m_state.noise_seed = ((m_state.noise_seed >> 1) | (m_state.noise_seed << 14)) & 0x7fff;
     return result;
+}
+
+//////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////
+
+void SN76489::Visit(StateSerialiser *s) {
+    StateSerialiserChunk chunk(s, "sn76", 1);
+
+    for (Channel &channel : m_state.channels) {
+        s->U16(&channel.values.freq);
+        s->U8(&channel.values.vol);
+        s->U16(&channel.counter);
+        s->U8(&channel.mask);
+    }
+
+    s->U8(&m_state.reg);
+    s->U8(&m_state.noise);
+    s->U16(&m_state.noise_seed);
+    s->U8(&m_state.noise_toggle);
 }
 
 //////////////////////////////////////////////////////////////////////////

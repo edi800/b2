@@ -8,6 +8,7 @@
 
 class DiscInterface;
 class Trace;
+class StateSerialiser;
 union M6502Word;
 
 //////////////////////////////////////////////////////////////////////////
@@ -145,6 +146,10 @@ struct WD1770 {
     explicit WD1770();
 
     void Reset();
+
+    // Save/load state. The handler and trace pointers are runtime-only, and
+    // are left alone.
+    void Visit(StateSerialiser *s);
     void SetHandler(WD1770Handler *handler);
 
     static void Write0(void *fdc, M6502Word addr, uint8_t value);

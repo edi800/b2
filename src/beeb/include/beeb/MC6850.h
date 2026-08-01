@@ -12,6 +12,7 @@
 
 union M6502Word;
 class Trace;
+class StateSerialiser;
 
 //////////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////
@@ -91,6 +92,9 @@ class MC6850 {
 
     void UpdateReceive(uint8_t bit);
     TransmitResult UpdateTransmit();
+
+    // Save/load state. The trace pointer is runtime-only, and is left alone.
+    void Visit(StateSerialiser *s);
 
     // The NOTs aren't unconfusing, but I found it worse trying to invert
     // everything compared to the data sheet description.

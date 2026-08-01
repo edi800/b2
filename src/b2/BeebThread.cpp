@@ -1078,6 +1078,42 @@ bool BeebThread::SaveStateMessage::ThreadPrepare(std::shared_ptr<Message> *ptr,
 //////////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////
 
+BeebThread::SaveStateToFileMessage::SaveStateToFileMessage(std::string path)
+    : m_path(std::move(path)) {
+}
+
+//////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////
+
+bool BeebThread::SaveStateToFileMessage::ThreadPrepare(std::shared_ptr<Message> *ptr,
+                                                       CompletionFun *completion_fun,
+                                                       ThreadState *ts) {
+    uint32_t impediments = ts->beeb->GetCloneImpediments();
+    if (impediments != 0) {
+        ts->msgs.e.f("Can't save state, due to: %s\n", GetCloneImpedimentsDescription(impediments).c_str());
+        return false;
+    }
+
+    if (!PrepareUnlessReplayingOrHalted(ptr, completion_fun, ts)) {
+        return false;
+    }
+
+    auto state = std::make_shared<BeebState>(*ts->beeb->GetCloneableUniqueState());
+    state->name = GetTimeString(GetUTCTimeNow());
+
+    if (state->SaveToFile(m_path, &ts->msgs)) {
+        ts->msgs.i.f("Saved state: %s\n", m_path.c_str());
+    }
+
+    // Nothing about the emulated machine changed, so there's no timeline event
+    // to record.
+    ptr->reset();
+    return true;
+}
+
+//////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////
+
 BeebThread::StartReplayMessage::StartReplayMessage(std::shared_ptr<const BeebState> start_state)
     : m_start_state(std::move(start_state)) {
 }

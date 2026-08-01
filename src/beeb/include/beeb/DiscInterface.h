@@ -19,6 +19,11 @@ class DiscInterface;
 //////////////////////////////////////////////////////////////////////////
 
 // Normalized control bits.
+class StateSerialiser;
+
+//////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////
+
 struct DiscInterfaceControl {
     // Drive to use, or <0 if indeterminate.
     int8_t drive = -1;
@@ -44,6 +49,10 @@ class DiscInterfaceExtraHardwareState {
   public:
     DiscInterfaceExtraHardwareState() = default;
     virtual ~DiscInterfaceExtraHardwareState() = 0;
+
+    // Save/load state. The default does nothing, for the interfaces that have
+    // no extra hardware state worth saving.
+    virtual void Visit(StateSerialiser *s);
 
   protected:
     DiscInterfaceExtraHardwareState(const DiscInterfaceExtraHardwareState &) = default;

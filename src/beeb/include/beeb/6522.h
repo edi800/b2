@@ -8,6 +8,7 @@
 
 class Trace;
 class TraceEventType;
+class StateSerialiser;
 union M6502Word;
 
 //////////////////////////////////////////////////////////////////////////
@@ -139,6 +140,10 @@ class R6522 {
     IRQ ier = {};
 
     void Reset();
+
+    // Save/load state. The trace pointer, id and name are runtime-only, and
+    // are left alone.
+    void Visit(StateSerialiser *s);
 
     // NAME is copied by pointer and should be a string literal.
     // ID is a 4-bit quantity.

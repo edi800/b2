@@ -9,6 +9,7 @@
 #include "conf.h"
 
 union M6502Word;
+class StateSerialiser;
 
 //////////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////
@@ -20,6 +21,9 @@ class ExtMem {
     // Actually allocate the ExtRam buffer. It's 16MBytes, so no harm
     // in doing this only when necessary.
     void AllocateBuffer();
+
+    // Save/load state.
+    void Visit(StateSerialiser *s);
 
     uint8_t GetAddressL() const;
     uint8_t GetAddressH() const;

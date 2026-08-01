@@ -35,6 +35,7 @@ class Log;
 #include <shared/enum_end.h>
 
 class DiscImage;
+class StateSerialiser;
 enum BBCMicroUpdateROMType : uint8_t;
 
 //////////////////////////////////////////////////////////////////////////
@@ -285,7 +286,7 @@ class BBCMicroState {
   public:
     PagingState paging;
 
-  private:
+  protected:
     BBCMicroUpdateROMType update_rom_types[16] = {};
 
   public:
@@ -438,8 +439,20 @@ class BBCMicroUniqueState : public BBCMicroState {
     explicit BBCMicroUniqueState(const BBCMicroUniqueState &src);
     ~BBCMicroUniqueState() = default;
 
+    // Write this state out. Includes the fields that are fixed at construction
+    // time, so that Load can reconstruct the machine before filling it in.
+    void Save(StateSerialiser *s) const;
+
+    // Read a state previously written by Save. Returns null on failure - ask
+    // the serialiser what went wrong.
+    static std::unique_ptr<BBCMicroUniqueState> Load(StateSerialiser *s);
+
   protected:
   private:
+    // The shared save/load visitor, covering everything except the fields that
+    // have to be set at construction time.
+    void Visit(StateSerialiser *s);
+
     // Not necessary for compilation, just for Visual Studio code completion.
     friend class BBCMicro;
 };

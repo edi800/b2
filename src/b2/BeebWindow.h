@@ -611,6 +611,12 @@ class BeebWindow {
     bool DoNewCopyOfDiskMenu(std::string *path, const Disc *disks, size_t num_disks);
     bool DoDiscImageSubMenu2(std::string *path, const char *disk_image_caption, const char *new_disk_image_caption, const char *recent_disk_image_caption, bool allow_zipped);
     void DoDiscImageSubMenu(int drive, bool boot);
+
+    // Prompt for a path and save the current state to it.
+    void SaveStateToFile();
+
+    // Prompt for a path, load the state in it, and switch to it.
+    void LoadStateFromFile();
     void DoEditMenu();
     void DoHardwareMenu();
     void DoKeyboardMenu();

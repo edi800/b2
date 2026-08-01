@@ -1,5 +1,6 @@
 #include <shared/system.h>
 #include <shared/debug.h>
+#include <beeb/StateSerialiser.h>
 #include <string.h>
 #include <stdio.h>
 #include <beeb/teletext.h>
@@ -542,6 +543,52 @@ void SAA5050::VSync() {
 
     m_any_double_height = false;
     m_raster_offset = 0;
+}
+
+//////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////
+
+void SAA5050::Visit(StateSerialiser *s) {
+    StateSerialiserChunk chunk(s, "saa5", 1);
+
+    // Always in the file, even in builds without the member, so states move
+    // between build configurations.
+    bool debug = false;
+#if BBCMICRO_DEBUGGER
+    debug = this->debug;
+#endif
+    s->Bool(&debug);
+#if BBCMICRO_DEBUGGER
+    this->debug = debug;
+#endif
+
+    s->Bool(&this->dim_flash);
+
+    s->U8(&m_raster);
+    s->U8(&m_frame);
+
+    for (Output &output : m_output) {
+        s->U8(&output.fg);
+        s->U8(&output.bg);
+        s->U8(&output.data0);
+        s->U8(&output.data1);
+    }
+
+    s->U8(&m_write_index);
+    s->U8(&m_read_index);
+    s->U8(&m_charset);
+    s->U8(&m_graphics_charset);
+    s->U8(&m_fg);
+    s->U8(&m_bg);
+    s->U16(&m_last_graphics_data0);
+    s->U16(&m_last_graphics_data1);
+    s->U8(&m_raster_shift);
+    s->U8(&m_raster_offset);
+    s->Bool(&m_any_double_height);
+    s->Bool(&m_conceal);
+    s->Bool(&m_hold);
+    s->Bool(&m_text_visible);
+    s->Bool(&m_frame_flash_visible);
 }
 
 //////////////////////////////////////////////////////////////////////////

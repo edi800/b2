@@ -108,7 +108,11 @@ static Command2 g_hard_reset_multi_os_bank_0_command = Command2(&g_beeb_window_c
 static Command2 g_hard_reset_multi_os_bank_1_command = Command2(&g_beeb_window_command_table, "hard_reset_multi_os_bank_1", "Multi-OS bank 1").WithExtraText(g_hard_reset_command.GetText()).WithTick();
 static Command2 g_hard_reset_multi_os_bank_2_command = Command2(&g_beeb_window_command_table, "hard_reset_multi_os_bank_2", "Multi-OS bank 2").WithExtraText(g_hard_reset_command.GetText()).WithTick();
 static Command2 g_hard_reset_multi_os_bank_3_command = Command2(&g_beeb_window_command_table, "hard_reset_multi_os_bank_3", "Multi-OS bank 3").WithExtraText(g_hard_reset_command.GetText()).WithTick();
+static const Guid SAVED_STATE_SELECTOR_GUID = {0x5B, 0xE2, 0xA7, 0x0C, 0x91, 0x4D, 0x43, 0xF8, 0x86, 0x1A, 0xD7, 0x35, 0x2C, 0x08, 0xB9, 0x64};
+
 static Command2 g_save_state_command(&g_beeb_window_command_table, "save_state", "Save State");
+static Command2 g_save_state_to_file_command(&g_beeb_window_command_table, "save_state_to_file", "Save State To File...");
+static Command2 g_load_state_from_file_command(&g_beeb_window_command_table, "load_state_from_file", "Load State From File...");
 static Command2 g_exit_command = Command2(&g_beeb_window_command_table, "exit", "Exit").MustConfirm();
 static Command2 g_clean_up_recent_files_lists_command = Command2(&g_beeb_window_command_table, "clean_up_recent_files_lists", "Clean up recent files lists").MustConfirm();
 static Command2 g_reset_dock_windows_command = Command2(&g_beeb_window_command_table, "reset_dock_windows", "Reset dock windows").MustConfirm();
@@ -1424,6 +1428,25 @@ void BeebWindow::DoCommands(bool *close_window) {
         m_beeb_thread->Send(std::make_shared<BeebThread::SaveStateMessage>(true));
     }
 
+    m_cst.SetEnabled(g_save_state_to_file_command, can_clone);
+    if (m_cst.WasActioned(g_save_state_to_file_command)) {
+        this->SaveStateToFile();
+    }
+
+    {
+        BeebThreadTimelineState timeline_state;
+        m_beeb_thread->GetTimelineState(&timeline_state);
+
+        // Loading replaces the emulated machine, so it's subject to the same
+        // restriction as the Load button in the saved states window.
+        m_cst.SetEnabled(g_load_state_from_file_command,
+                         timeline_state.mode == BeebThreadTimelineMode_None);
+    }
+
+    if (m_cst.WasActioned(g_load_state_from_file_command)) {
+        this->LoadStateFromFile();
+    }
+
 #if SYSTEM_WINDOWS
     m_cst.SetEnabled(g_toggle_console_command, CanDetachFromWindowsConsole());
     m_cst.SetTicked(g_toggle_console_command, HasWindowsConsole());
@@ -2131,6 +2154,16 @@ void BeebWindow::DoFileMenu() {
             }
         }
 
+        m_cst.DoMenuItem(g_save_state_to_file_command);
+        if (!m_cst.GetEnabled(g_save_state_to_file_command)) {
+            if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) {
+                uint32_t clone_impediments = m_beeb_thread->GetBBCMicroCloneImpediments();
+                ImGui::SetTooltip("Can't save state, due to: %s", GetCloneImpedimentsDescription(clone_impediments).c_str());
+            }
+        }
+
+        m_cst.DoMenuItem(g_load_state_from_file_command);
+
         ImGui::Separator();
         m_cst.DoMenuItem(g_save_config_command);
         m_cst.DoMenuItem(g_save_screenshot_command);
@@ -2343,6 +2376,55 @@ bool BeebWindow::DoDiscImageSubMenu2(std::string *path,
 
     return result;
 }
+
+void BeebWindow::SaveStateToFile() {
+    SaveFileDialog fd(SAVED_STATE_SELECTOR_GUID, m_init_arguments.app_handler);
+    fd.AddFilter(BEEB_STATE_FILE_FILTER_NAME, {BEEB_STATE_FILE_EXTENSION});
+    fd.AddAllFilesFilter();
+
+    std::string path;
+    if (!fd.Open(m_window, &path)) {
+        return;
+    }
+
+    if (PathGetExtension(path).empty()) {
+        path += BEEB_STATE_FILE_EXTENSION;
+    }
+
+    // The state can only be produced on the BeebThread, so the writing happens
+    // there too - this just hands over the path.
+    m_beeb_thread->Send(std::make_shared<BeebThread::SaveStateToFileMessage>(std::move(path)));
+}
+
+//////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////
+
+void BeebWindow::LoadStateFromFile() {
+    OpenFileDialog fd(SAVED_STATE_SELECTOR_GUID, m_init_arguments.app_handler);
+    fd.AddFilter(BEEB_STATE_FILE_FILTER_NAME, {BEEB_STATE_FILE_EXTENSION});
+    fd.AddAllFilesFilter();
+
+    std::string path;
+    if (!fd.Open(m_window, &path)) {
+        return;
+    }
+
+    std::shared_ptr<BeebState> state = BeebState::LoadFromFile(path, &m_msg);
+    if (!state) {
+        return;
+    }
+
+    // Keep it around in the saved states list too, so it can be reloaded
+    // without going back to the file.
+    BeebWindows::AddSavedState(state);
+
+    m_beeb_thread->Send(std::make_shared<BeebThread::LoadStateMessage>(state, true));
+
+    m_msg.i.f("Loaded state: %s\n", path.c_str());
+}
+
+//////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////
 
 void BeebWindow::DoDiscImageSubMenu(int drive, bool boot) {
     ASSERT(drive >= 0 && drive < NUM_DRIVES);

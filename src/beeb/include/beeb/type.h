@@ -233,6 +233,12 @@ struct BBCMicroType {
     // Switch-friendly identifier.
     BBCMicroTypeID type_id;
 
+    // Combination of BBCMicroTypeFlag, as passed to CreateBBCMicroType. Kept
+    // so that a type can be recreated exactly - the flags affect which
+    // function pointers get filled in, so they can't be worked out again from
+    // the rest of the struct.
+    uint32_t flags = 0;
+
     const M6502Config *m6502_config;
 
     size_t ram_buffer_size;

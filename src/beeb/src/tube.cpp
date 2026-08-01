@@ -1,5 +1,6 @@
 #include <shared/system.h>
 #include <shared/debug.h>
+#include <beeb/StateSerialiser.h>
 #include <beeb/tube.h>
 #include <6502/6502.h>
 #include <beeb/Trace.h>
@@ -670,6 +671,46 @@ uint8_t ReadParasiteTube7(void *tube_, M6502Word) {
 //////////////////////////////////////////////////////////////////////////
 
 void WriteTubeDummy(void *, M6502Word, uint8_t) {
+}
+
+//////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////
+
+void VisitTube(Tube *t, StateSerialiser *s) {
+    StateSerialiserChunk chunk(s, "tube", 1);
+
+    s->U8(&t->hirq.value);
+    s->U8(&t->pirq.value);
+    s->U8(&t->status.value);
+
+    s->U8(&t->hstatus1.value);
+    s->U8(&t->pstatus1.value);
+    s->U8(&t->h2p1);
+    s->Bytes(t->p2h1, sizeof t->p2h1);
+    s->U8(&t->p2h1_windex);
+    s->U8(&t->p2h1_rindex);
+    s->U8(&t->p2h1_n);
+
+    s->U8(&t->hstatus2.value);
+    s->U8(&t->pstatus2.value);
+    s->U8(&t->h2p2);
+    s->U8(&t->p2h2);
+
+    s->U8(&t->hstatus3.value);
+    s->U8(&t->pstatus3.value);
+    s->Bytes(t->p2h3, sizeof t->p2h3);
+    s->U8(&t->p2h3_n);
+    s->Bytes(t->h2p3, sizeof t->h2p3);
+    s->U8(&t->h2p3_n);
+    s->Bool(&t->pnmi);
+
+    s->U8(&t->hstatus4.value);
+    s->U8(&t->pstatus4.value);
+    s->U8(&t->h2p4);
+    s->U8(&t->p2h4);
+
+    s->U8(&t->last_p2h_value);
+    s->U8(&t->last_h2p_value);
 }
 
 //////////////////////////////////////////////////////////////////////////

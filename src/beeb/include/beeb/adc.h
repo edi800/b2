@@ -7,6 +7,8 @@
 #include <6502/6502.h>
 #include "conf.h"
 
+class StateSerialiser;
+
 #if BBCMICRO_TRACE
 class Trace;
 #endif
@@ -72,6 +74,10 @@ class ADC {
 #endif
     // Returns ~EOC.
     bool Update();
+
+    // Save/load state. The handler and trace pointers are runtime-only, and
+    // are left alone.
+    void Visit(StateSerialiser *s);
 
 #if BBCMICRO_TRACE
     void SetTrace(Trace *t);

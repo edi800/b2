@@ -153,6 +153,35 @@ restrictions apply:
 Hover over the `Save state` option when disabled to get a tooltip
 indicating why it's been disabled.
 
+### Saving states to disk
+
+Saved states can also be kept as files, so they survive quitting b2.
+
+In the `Tools` > `Saved states` window, click `Save to file...` next to
+a state to write it out, or `Load from file...` to read one back in.
+A state loaded this way is added to the list, the same as any other -
+click `Load` to actually switch the emulator to it.
+
+`File` > `Save State To File...` writes the current state straight out
+to a file without adding it to the list, and `File` > `Load State From
+File...` loads a state file and switches to it immediately.
+
+State files use the `.b2state` extension. They're self-contained: the
+RAM, the sideways ROMs and RAM, the OS ROM and the contents of any
+loaded disk images are all stored in the file, so a state file doesn't
+depend on the original disk images still being where they were, or
+still having the same contents.
+
+The exception is MMFS, where the card image stays on disk and the state
+refers to it by path. Reloading a state won't undo writes made to the
+card image in the meantime.
+
+State files record the machine type, so a state saved from a Master
+won't load into a Model B - you get an error rather than a machine that
+misbehaves. They're also independent of which b2 build wrote them: a
+state saved by the debug version loads into the release version, and
+vice versa.
+
 ## Timeline
 
 Use the timeline functionality to record a sequence of events for

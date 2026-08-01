@@ -8,6 +8,15 @@
 #include <beeb/DiscImage.h>
 #include "BeebWindow.h"
 #include "BeebThread.h"
+#include "native_ui.h"
+#include "Messages.h"
+#include <shared/path.h>
+
+////////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////////////////
+
+static const Guid SAVED_STATE_SAVE_SELECTOR_GUID = {0x2F, 0x7A, 0x91, 0xC4, 0x6B, 0x0D, 0x4E, 0x11, 0xA3, 0x58, 0x9C, 0x2D, 0x74, 0xE8, 0x5B, 0x36};
+static const Guid SAVED_STATE_LOAD_SELECTOR_GUID = {0x8D, 0x14, 0x3E, 0xB7, 0xC5, 0x92, 0x4A, 0x60, 0xB8, 0x71, 0x0E, 0x6F, 0x23, 0xD9, 0x47, 0xAC};
 
 ////////////////////////////////////////////////////////////////////////////
 ////////////////////////////////////////////////////////////////////////////
@@ -41,6 +50,12 @@ class SavedStatesUI : public SettingsUI {
         float row_height = (2 + NUM_DRIVES) * ImGui::GetTextLineHeight() + m_thumbnails.GetThumbnailSize().y + 25;
 
         ImGui::Text("%d saved states", num_states);
+
+        ImGui::SameLine();
+
+        if (ImGui::Button("Load from file...")) {
+            this->LoadStateFromFile();
+        }
 
         ImGui::BeginChild("saved_states_container", ImVec2(0, 0), true, ImGuiWindowFlags_AlwaysVerticalScrollbar);
         {
@@ -76,6 +91,12 @@ class SavedStatesUI : public SettingsUI {
                                 ImGuiStyleColourPusher colour_pusher;
                                 colour_pusher.PushDisabledButtonColours();
                                 ImGui::Button("Load");
+                            }
+
+                            ImGui::SameLine();
+
+                            if (ImGui::Button("Save to file...")) {
+                                this->SaveStateToFile(s);
                             }
 
                             // Name
@@ -119,6 +140,54 @@ class SavedStatesUI : public SettingsUI {
   private:
     BeebWindow *m_beeb_window = nullptr;
     ThumbnailsUI m_thumbnails;
+
+    void SaveStateToFile(const std::shared_ptr<const BeebState> &state) {
+        SaveFileDialog fd(SAVED_STATE_SAVE_SELECTOR_GUID, m_beeb_window->GetAppHandler());
+        fd.AddFilter(BEEB_STATE_FILE_FILTER_NAME, {BEEB_STATE_FILE_EXTENSION});
+        fd.AddAllFilesFilter();
+
+        if (!state->name.empty()) {
+            fd.SetSuggestedName(state->name + BEEB_STATE_FILE_EXTENSION);
+        }
+
+        std::string path;
+        if (!fd.Open(m_beeb_window->GetSDLWindow(), &path)) {
+            return;
+        }
+
+        if (PathGetExtension(path).empty()) {
+            path += BEEB_STATE_FILE_EXTENSION;
+        }
+
+        Messages msg(m_beeb_window->GetMessageList());
+        if (state->SaveToFile(path, &msg)) {
+            msg.i.f("saved state: %s\n", path.c_str());
+        }
+    }
+
+    void LoadStateFromFile() {
+        OpenFileDialog fd(SAVED_STATE_LOAD_SELECTOR_GUID, m_beeb_window->GetAppHandler());
+        fd.AddFilter(BEEB_STATE_FILE_FILTER_NAME, {BEEB_STATE_FILE_EXTENSION});
+        fd.AddAllFilesFilter();
+
+        std::string path;
+        if (!fd.Open(m_beeb_window->GetSDLWindow(), &path)) {
+            return;
+        }
+
+        Messages msg(m_beeb_window->GetMessageList());
+        std::shared_ptr<BeebState> state = BeebState::LoadFromFile(path, &msg);
+        if (!state) {
+            return;
+        }
+
+        // The state joins the in-memory list, rather than being loaded into the
+        // emulator straight away - same as one saved with File > Save state.
+        // Use Load to actually switch to it.
+        BeebWindows::AddSavedState(state);
+
+        msg.i.f("loaded state: %s\n", path.c_str());
+    }
 };
 
 ////////////////////////////////////////////////////////////////////////////

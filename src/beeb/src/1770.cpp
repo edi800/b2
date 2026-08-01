@@ -1,5 +1,6 @@
 #include <shared/system.h>
 #include <shared/debug.h>
+#include <beeb/StateSerialiser.h>
 #include <shared/log.h>
 #include <beeb/1770.h>
 #include <stdlib.h>
@@ -1248,6 +1249,45 @@ void WD1770::Set1772(bool is1772) {
 
 void WD1770::SetNoINTRQ(bool no_intrq) {
     m_no_intrq = no_intrq;
+}
+
+//////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////
+
+void WD1770::Visit(StateSerialiser *s) {
+    StateSerialiserChunk chunk(s, "1770", 1);
+
+    s->Bool(&m_no_intrq);
+    s->Bool(&m_is1772);
+
+    s->U8(&m_status.value);
+    s->U8(&m_command.value);
+    s->U8(&m_track);
+    s->U8(&m_sector);
+    s->U8(&m_data);
+
+    s->Bool(&m_dden);
+
+    s->U8(&m_pins.value);
+    s->U8(&m_direction);
+    s->U8(&m_restore_count);
+    s->SizeT(&m_offset);
+    s->SizeT(&m_sector_size);
+    s->S32(&m_wait_us);
+    s->Bytes(m_address, sizeof m_address);
+
+    s->Enum32(&m_state);
+    s->Enum32(&m_next_state);
+    s->S32(&m_state_time);
+
+    // The sector data buffer only exists in some build configurations, but it
+    // is always in the file, so states move between them.
+#if WD1770_SAVE_SECTOR_DATA
+    s->Bytes(m_sector_data, sizeof m_sector_data);
+#else
+    uint8_t sector_data[1024] = {};
+    s->Bytes(sector_data, sizeof sector_data);
+#endif
 }
 
 //////////////////////////////////////////////////////////////////////////

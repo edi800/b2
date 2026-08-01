@@ -1,5 +1,6 @@
 #include <shared/system.h>
 #include <shared/debug.h>
+#include <beeb/StateSerialiser.h>
 #include <shared/log.h>
 #include <beeb/PCD8572.h>
 #include <beeb/Trace.h>
@@ -225,6 +226,24 @@ void UpdatePCD8572(PCD8572 *p, bool clk, bool data) {
 
     p->oclk = clk;
     p->odata = data;
+}
+
+//////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////
+
+void VisitPCD8572(PCD8572 *p, StateSerialiser *s) {
+    StateSerialiserChunk chunk(s, "8572", 1);
+
+    s->Bool(&p->oclk);
+    s->Bool(&p->odata);
+    s->U8(&p->value);
+    s->U8(&p->value_mask);
+    s->Bool(&p->data_output);
+    s->Bool(&p->read);
+    s->U8(&p->addr);
+    s->Enum32(&p->state);
+    s->Enum32(&p->next_state);
+    s->Bytes(p->ram, sizeof p->ram);
 }
 
 //////////////////////////////////////////////////////////////////////////

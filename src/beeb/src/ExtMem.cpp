@@ -1,5 +1,6 @@
 #include <shared/system.h>
 #include <shared/debug.h>
+#include <beeb/StateSerialiser.h>
 #include <beeb/ExtMem.h>
 #include <6502/6502.h>
 
@@ -116,6 +117,17 @@ void ExtMem::WriteMemory(void *c_, uint32_t a, uint8_t value) {
     auto c = (ExtMem *)c_;
 
     (*c->m_ram_buffer)[a] = value;
+}
+
+//////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////
+
+void ExtMem::Visit(StateSerialiser *s) {
+    StateSerialiserChunk chunk(s, "extm", 1);
+
+    s->U8(&m_address_l);
+    s->U8(&m_address_h);
+    s->ByteVectorPtr(&m_ram_buffer);
 }
 
 //////////////////////////////////////////////////////////////////////////

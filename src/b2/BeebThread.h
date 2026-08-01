@@ -493,6 +493,22 @@ class BeebThread {
         bool m_verbose = false;
     };
 
+    // Save the current state straight out to a file, without adding it to the
+    // list of saved states. The path is chosen on the UI thread; the state
+    // itself can only be produced on the BeebThread.
+    class SaveStateToFileMessage : public Message {
+      public:
+        explicit SaveStateToFileMessage(std::string path);
+
+        bool ThreadPrepare(std::shared_ptr<Message> *ptr,
+                           CompletionFun *completion_fun,
+                           ThreadState *ts) override;
+
+      protected:
+      private:
+        std::string m_path;
+    };
+
     class StartReplayMessage : public Message {
       public:
         explicit StartReplayMessage(std::shared_ptr<const BeebState> start_state);

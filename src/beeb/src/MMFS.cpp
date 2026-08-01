@@ -1,5 +1,6 @@
 #include <shared/system.h>
 #include <beeb/MMFS.h>
+#include <beeb/StateSerialiser.h>
 #include <shared/debug.h>
 #include <shared/log.h>
 #include <stdio.h>
@@ -275,6 +276,26 @@ void MMFS::WriteMMFS(void *data, M6502Word addr, uint8_t value) {
 
 // Initialize static constexpr member
 constexpr uint8_t MMFS::CARD_ID[20];
+
+//////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////
+
+void MMFS::Visit(StateSerialiser *s) {
+    StateSerialiserChunk chunk(s, "mmfs", 1);
+
+    s->U8(&m_shiftreg);
+    s->Enum32(&m_process);
+    s->Enum32(&m_status);
+    s->U32(&m_counter);
+    s->U64(&m_address);
+    s->U64(&m_address_limit);
+    s->U32(&m_block_length);
+    s->Bool(&m_buffer_empty);
+    s->U64(&m_buffer_address);
+    s->Bytes(m_buffer, sizeof m_buffer);
+    s->String(&m_image_path);
+    s->Bool(&m_debug);
+}
 
 //////////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////

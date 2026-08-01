@@ -2,6 +2,7 @@
 #include <6502/6502.h>
 #include <string.h>
 #include <beeb/VideoULA.h>
+#include <beeb/StateSerialiser.h>
 #include <beeb/video.h>
 #include <shared/debug.h>
 #include <shared/log.h>
@@ -720,3 +721,43 @@ const VideoULA::EmitMFn VideoULA::ULA_EMIT_MFNS[4] = {
     EMIT4(BASE + 12)
 
 const VideoULA::EmitMFn VideoULA::NULA_EMIT_MFNS[128] = {EMIT16(0) EMIT16(16) EMIT16(32) EMIT16(48) EMIT16(64) EMIT16(80) EMIT16(96) EMIT16(112)};
+
+void VideoULA::Visit(StateSerialiser *s) {
+    StateSerialiserChunk chunk(s, "vula", 1);
+
+    s->Bool(&this->nula);
+    s->U8(&this->control.value);
+
+    for (VideoDataPixel &pixel : this->output_palette) {
+        s->U16(&pixel.all);
+    }
+
+    s->U8(&this->cursor_pattern);
+
+    s->Bytes(m_palette, sizeof m_palette);
+    s->U8(&m_work_byte);
+    s->U8(&m_original_byte);
+    s->Bytes(m_flash, sizeof m_flash);
+    s->U8(&m_nula_palette_write_state);
+    s->U8(&m_nula_palette_write_buffer);
+    s->U8(&m_logical_mode);
+    s->U8(&m_disable_a1);
+    s->U8(&m_scroll_offset);
+    s->U8(&m_pixel_buffer_offset);
+    s->U8(&m_blanking_size);
+    s->U8(&m_blanking_counter);
+    s->U8(&m_attribute_mode);
+    s->U8(&m_text_attribute_mode);
+
+    for (uint64_t &value : m_pixel_buffer.values) {
+        s->U64(&value);
+    }
+
+    if (s->IsLoading()) {
+        // Derived from the control register and the NuLA state.
+        this->UpdateEmitMFn();
+    }
+}
+
+//////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////

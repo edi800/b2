@@ -1076,6 +1076,7 @@ std::shared_ptr<const BBCMicroType> CreateBBCMicroType(BBCMicroTypeID type_id, c
     auto type = std::make_shared<BBCMicroType>();
 
     type->type_id = type_id;
+    type->flags = flags;
 
     for (uint8_t i = 0; i < 16; ++i) {
         type->rom_types[i] = rom_types_[i];

@@ -1,5 +1,6 @@
 #include <shared/system.h>
 #include <shared/debug.h>
+#include <beeb/StateSerialiser.h>
 #include <6502/6502.h>
 #include <beeb/adc.h>
 #include <beeb/Trace.h>
@@ -169,6 +170,18 @@ void ADC::SetTrace(Trace *t) {
 void ADC::SetHandler(HandlerFn fn, void *context) {
     m_handler_fn = fn;
     m_handler_context = context;
+}
+
+//////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////
+
+void ADC::Visit(StateSerialiser *s) {
+    StateSerialiserChunk chunk(s, "adc0", 1);
+
+    s->U8(&m_status.value);
+    s->U16(&m_avalue);
+    s->U16(&m_dvalue.w);
+    s->U16(&m_timer);
 }
 
 //////////////////////////////////////////////////////////////////////////

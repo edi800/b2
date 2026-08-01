@@ -8,6 +8,7 @@
 #include <6502/6502.h>
 
 class Trace;
+class StateSerialiser;
 
 #include <shared/enum_decl.h>
 #include "crtc.inl"
@@ -44,6 +45,9 @@ class CRTC {
     static void WriteData(void *c_, M6502Word a, uint8_t value);
 
     Output Update(uint8_t lightpen);
+
+    // Save/load state. The trace pointer is runtime-only, and is left alone.
+    void Visit(StateSerialiser *s);
 
 #if BBCMICRO_TRACE
     void SetTrace(Trace *t,

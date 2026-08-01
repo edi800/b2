@@ -10,6 +10,7 @@
 union VideoDataUnitPixels;
 union M6502Word;
 class Trace;
+class StateSerialiser;
 
 //////////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////
@@ -66,6 +67,10 @@ class VideoULA {
     void Byte(uint8_t byte, uint8_t cudisp);
 
     void EmitPixels(VideoDataUnitPixels *pixels);
+
+    // Save/load state. The emit member function pointer is derived state, and
+    // is recalculated on load rather than stored.
+    void Visit(StateSerialiser *s);
     void EmitBlank(VideoDataUnitPixels *pixels);
 
 #if BBCMICRO_TRACE

@@ -2,6 +2,7 @@
 #include <beeb/DiscImage.h>
 #include <shared/path.h>
 #include <beeb/MemoryDiscImage.h>
+#include <beeb/StateSerialiser.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <shared/sha1.h>
@@ -364,6 +365,84 @@ void MemoryDiscImage::SetName(std::string name) {
     m_name = std::move(name);
 
     MUTEX_SET_NAME(m_data->mut, ("MemoryDiscImage: " + m_name));
+}
+
+//////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////
+
+static void VisitDiscGeometry(DiscGeometry *geometry, StateSerialiser *s) {
+    s->Bool(&geometry->double_sided);
+    s->Bool(&geometry->double_density);
+    s->Bool(&geometry->adfs);
+    s->SizeT(&geometry->num_tracks);
+    s->SizeT(&geometry->sectors_per_track);
+    s->SizeT(&geometry->bytes_per_sector);
+}
+
+//////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////
+
+void MemoryDiscImage::SaveToSerialiser(StateSerialiser *s) const {
+    StateSerialiserChunk chunk(s, "disc", 1);
+
+    ASSERT(s->IsSaving());
+
+    // The visitor is shared between saving and loading, so it can't take
+    // const pointers - but nothing here is modified when saving.
+    auto self = const_cast<MemoryDiscImage *>(this);
+
+    s->String(&self->m_name);
+    s->String(&self->m_load_method);
+
+    UniqueLock<Mutex> lock(m_data->mut);
+
+    VisitDiscGeometry(&self->m_data->geometry, s);
+
+    uint64_t size = m_data->data.size();
+    s->U64(&size);
+    s->Bytes(self->m_data->data.data(), m_data->data.size());
+}
+
+//////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////
+
+std::shared_ptr<MemoryDiscImage> MemoryDiscImage::CreateFromSerialiser(StateSerialiser *s) {
+    StateSerialiserChunk chunk(s, "disc", 1);
+
+    ASSERT(s->IsLoading());
+
+    std::string name, load_method;
+    s->String(&name);
+    s->String(&load_method);
+
+    DiscGeometry geometry;
+    VisitDiscGeometry(&geometry, s);
+
+    uint64_t size = 0;
+    s->U64(&size);
+
+    if (!s->IsOK()) {
+        return nullptr;
+    }
+
+    std::vector<uint8_t> data((size_t)size);
+    s->Bytes(data.data(), data.size());
+
+    if (!s->IsOK()) {
+        return nullptr;
+    }
+
+    // Not via LoadFromBuffer: that rejects empty images, and refuses to load
+    // data that doesn't match the geometry. Both are right for loading a file
+    // the user picked, but here the data came from a state this build wrote,
+    // and it should come back exactly as it went in.
+    auto disc_image = std::shared_ptr<MemoryDiscImage>(new MemoryDiscImage(std::move(name),
+                                                                          std::move(load_method),
+                                                                          data.data(),
+                                                                          data.size(),
+                                                                          geometry));
+
+    return disc_image;
 }
 
 //////////////////////////////////////////////////////////////////////////

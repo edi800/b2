@@ -1,5 +1,6 @@
 #include <shared/system.h>
 #include <beeb/MC146818.h>
+#include <beeb/StateSerialiser.h>
 #include <shared/log.h>
 #include <string.h>
 #include <beeb/Trace.h>
@@ -362,3 +363,14 @@ void MC146818::SetNVRAMChangeCallback(NVRAMChangeCallbackFn fn, void *context) {
     m_nvram_change_callback_fn = fn;
     m_nvram_change_callback_context = context;
 }
+
+void MC146818::Visit(StateSerialiser *s) {
+    StateSerialiserChunk chunk(s, "1468", 1);
+
+    s->Bytes(m_regs.values, sizeof m_regs.values);
+    s->U8(&m_reg);
+    s->U32(&m_counter);
+}
+
+//////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////
