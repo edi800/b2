@@ -4,6 +4,10 @@ A cross-platform emulator of the BBC Micro, BBC Master 128, BBC Master
 Compact and Olivetti PC 128 S. Use your Windows/Linux PC or macOS
 computer to play your old games or develop new software.
 
+Many thanks to [Tom Seddon](https://github.com/tom-seddon) for creating
+such a wonderful BBC Micro emulator and making its source code freely
+available.
+
 ## What's in this fork
 
 This is an independent fork of [Tom Seddon's b2](https://github.com/tom-seddon/b2)
@@ -101,6 +105,11 @@ every dependency can be added as a git submodule.
 ## `experimental`, `src`
 
 Copyright (C) 2016-2025 by Tom Seddon
+
+Additional modifications (2026) by edi800:
+
+* Saving and loading emulator states to disk
+* GPU-accelerated CRT scanlines
 
 Licence: GPL v3.
 
