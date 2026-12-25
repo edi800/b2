@@ -4,6 +4,27 @@ A cross-platform emulator of the BBC Micro, BBC Master 128, BBC Master
 Compact and Olivetti PC 128 S. Use your Windows/Linux PC or macOS
 computer to play your old games or develop new software.
 
+## What's in this fork
+
+This is an independent fork of [Tom Seddon's b2](https://github.com/tom-seddon/b2)
+with two additions on `master`.
+
+* **[Save states to disk](./doc/Overview.md#saving-states-to-disk).** Use
+  `File` > `Save State To File...` to save a `.b2state` file and
+  `File` > `Load State From File...` to resume after restarting b2.
+  You can also import and export states in `Tools` > `Saved States`.
+* **[GPU scanlines](./doc/Overview.md#display).** In `Tools` > `Options`,
+  scroll to `Display`, enable `Scanlines` and adjust `Scanline strength`.
+  The effect is off by default and only changes the emulator display.
+
+To try these features, clone the fork with its submodules and follow the
+[build instructions](./doc/Building.md). The installation links below
+describe upstream releases.
+
+```sh
+git clone --recursive https://github.com/edi800/b2.git
+```
+
 ## Windows
 
 See the
@@ -61,18 +82,11 @@ For creating or hacking BBC software, the
 functionality (including an integrated debugger), and a simple HTTP
 API for remote control.
 
-# Bugs/feedback/etc.
+# Upstream project
 
-Please submit feedback to
-[the b2 GitHub issues page](https://github.com/tom-seddon/b2/issues),
-or post in
-[the b2 thread on Stardot](https://stardot.org.uk/forums/viewtopic.php?f=4&t=13081).
-
-(Regarding the GitHub issues list: nothing in the list will get
-forgotten, and I do intend to fix every open item! But this is a spare
-time hobby project for me, so it can take a while before the right
-combination of appropriate block of time, motivation, equipment setup,
-etc., presents itself.)
+For general b2 discussion, see [the b2 thread on Stardot](https://stardot.org.uk/forums/viewtopic.php?f=4&t=13081).
+Please only report problems to [the upstream issue tracker](https://github.com/tom-seddon/b2/issues)
+if you can reproduce them with upstream b2.
 
 # Licence
 
@@ -90,7 +104,7 @@ Copyright (C) 2016-2025 by Tom Seddon
 
 Licence: GPL v3.
 
------
+## Upstream build status
 
 [Build status: ![status](https://ci.appveyor.com/api/projects/status/3sdnt3mh1r61h74y/branch/master?svg=true)](https://ci.appveyor.com/project/tom-seddon/b2/branch/master)
 

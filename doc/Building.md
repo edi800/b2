@@ -6,7 +6,7 @@ GitHub bug and there doesn't appear to be any way around it.)
 
 To clone the repo:
 
-    git clone --recursive https://github.com/tom-seddon/b2.git
+    git clone --recursive https://github.com/edi800/b2.git
 	
 If you're reading this after already cloning it:
 
@@ -19,16 +19,9 @@ again:
 
 # Branches
 
-The following should always build:
-
-* `master` - used to prepare latest GitHub release. Should always
-  build and shouldn't contain anything too half-baked
-* `wip/master` - used to prepare GitHub prereleases. I periodically
-  merge this into `master`. Should always build, though there may be
-  some new stuff that isn't quite ready
-  
-(Anything else: at your own risk. Anything worth keeping always ends
-up in `wip/master`.)
+This fork's default branch, `master`, includes saving states to disk
+and GPU scanlines. The original source is available at
+[tom-seddon/b2](https://github.com/tom-seddon/b2).
 
 Don't forget to `git submodule update --init --recursive` after
 changing branch.

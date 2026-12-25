@@ -176,11 +176,8 @@ The exception is MMFS, where the card image stays on disk and the state
 refers to it by path. Reloading a state won't undo writes made to the
 card image in the meantime.
 
-State files record the machine type, so a state saved from a Master
-won't load into a Model B - you get an error rather than a machine that
-misbehaves. They're also independent of which b2 build wrote them: a
-state saved by the debug version loads into the release version, and
-vice versa.
+Loading a state restores the machine type recorded in the file. The
+file format is shared between debug and release builds.
 
 ## Timeline
 
