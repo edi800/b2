@@ -1,5 +1,6 @@
 #include <shared/system.h>
 #include "dear_imgui.h"
+#include "ScanlineShader.h"
 #include <shared/debug.h>
 #include <SDL.h>
 #include <vector>
@@ -516,6 +517,7 @@ void ImGuiStuff::NewFrame() {
 
     this->EnsureFontsReady();
 
+    m_scanline_texture = nullptr;
     ImGui::NewFrame();
 
     ImGuiStyle *style = &ImGui::GetStyle();
@@ -538,6 +540,15 @@ void ImGuiStuff::RenderImGui() {
 
     ImGui::Render();
     g_in_frame = false;
+}
+
+//////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////
+
+void ImGuiStuff::SetScanlineTexture(SDL_Texture *texture, float num_scanlines, float strength) {
+    m_scanline_texture = texture;
+    m_scanline_count = num_scanlines;
+    m_scanline_strength = strength;
 }
 
 //////////////////////////////////////////////////////////////////////////
@@ -692,7 +703,19 @@ void ImGuiStuff::RenderSDL() {
                 const uint16_t *indices = &draw_list->IdxBuffer[idx_buffer_pos];
                 ASSERT(idx_buffer_pos + (int)cmd.ElemCount <= draw_list->IdxBuffer.size());
 
+                bool scanlines = false;
+                if (texture == m_scanline_texture && m_scanline_strength > 0.f) {
+                    if (!m_scanline_shader) {
+                        m_scanline_shader = std::make_unique<ScanlineShader>();
+                    }
+                    scanlines = m_scanline_shader->Begin(m_scanline_strength, m_scanline_count);
+                }
+
                 glDrawElements(GL_TRIANGLES, (GLsizei)cmd.ElemCount, GL_UNSIGNED_SHORT, indices);
+
+                if (scanlines) {
+                    m_scanline_shader->End();
+                }
 
                 ASSERT(cmd.ElemCount <= INT_MAX);
                 idx_buffer_pos += (int)cmd.ElemCount;

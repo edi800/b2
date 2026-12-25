@@ -291,6 +291,12 @@ scale of 1.0, or 2.0, and so on.
 approximates the visual effect of an interlaced display when
 interlacing is switched on.
 
+`Scanlines` adds a GPU-rendered CRT scanline effect. Use `Scanline strength`
+to adjust how dark the gaps appear. The lines follow the BBC display as it
+scales and fade out at small sizes to avoid shimmering. This affects the
+on-screen display; screenshots and video recordings retain their original
+pixels. Scanlines are off by default.
+
 `Hide CRTC cursor when unfocused` will try to hide the cursor when the
 BBC is running and its display loses keyboard focus, either because
 another b2 dialog is active or because the b2 window doesn't have

@@ -23,6 +23,7 @@ add_library(b2_lib STATIC
   MessagesUI.cpp MessagesUI.h
   Remapper.cpp Remapper.h
   SavedStatesUI.cpp SavedStatesUI.h
+  ScanlineShader.cpp ScanlineShader.h
   SettingsUI.cpp SettingsUI.h
   SymbolTable.cpp SymbolTable.h SymbolTable.inl
   ThumbnailsUI.cpp ThumbnailsUI.h ThumbnailsUI_private.inl
@@ -444,6 +445,15 @@ add_custom_command(
   TARGET b2 POST_BUILD
   COMMAND ${CMAKE_COMMAND} -E copy_if_different ${CMAKE_CURRENT_LIST_DIR}/../../submodules/SDL_GameControllerDB/gamecontrollerdb.txt $<TARGET_FILE_DIR:b2>/${ASSETS}
   VERBATIM)
+
+##########################################################################
+##########################################################################
+
+add_executable(test_scanline_shader test_scanline_shader.cpp ScanlineShader.cpp)
+b2_target_boilerplate(test_scanline_shader SANITIZERS)
+target_link_libraries(test_scanline_shader PRIVATE shared_lib ${SDL2_LIBRARY} OpenGL::GL)
+add_test(NAME b2/test_scanline_shader COMMAND $<TARGET_FILE:test_scanline_shader>)
+set_tests_properties(b2/test_scanline_shader PROPERTIES SKIP_RETURN_CODE 77 LABELS gpu)
 
 ##########################################################################
 ##########################################################################

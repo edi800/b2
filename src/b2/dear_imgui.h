@@ -43,6 +43,7 @@
 #endif
 
 #include <string>
+#include <memory>
 #include <vector>
 #include "keys.h"
 
@@ -56,6 +57,7 @@ struct SDL_Window;
 struct SDL_Cursor;
 class Messages;
 class RecentPaths;
+class ScanlineShader;
 #ifdef IMGUI_ENABLE_TEST_ENGINE
 struct ImGuiTestEngine;
 #endif
@@ -95,6 +97,9 @@ class ImGuiStuff {
 
     // does the SDL rendering stuff.
     void RenderSDL();
+
+    // Applies only to this texture, for the current frame.
+    void SetScanlineTexture(SDL_Texture *texture, float num_scanlines, float strength);
 
     // any post-swap stuff, if any. Relevant for the test engine.
     void PostSwap();
@@ -139,6 +144,10 @@ class ImGuiStuff {
     SDL_Window *m_window = nullptr;
     SDL_Renderer *m_renderer = nullptr;
     ImGuiContext *m_context = nullptr;
+    std::unique_ptr<ScanlineShader> m_scanline_shader;
+    SDL_Texture *m_scanline_texture = nullptr;
+    float m_scanline_count = 0.f;
+    float m_scanline_strength = 0.f;
 
     ImGuiStyle m_default_style;
 

@@ -500,6 +500,11 @@ void BeebWindow::OptionsUI::DoImGui() {
 
         ImGui::Checkbox("Emulate interlace", &settings->display_interlace);
 
+        ImGui::Checkbox("Scanlines", &settings->display_scanlines);
+        ImGui::BeginDisabled(!settings->display_scanlines);
+        ImGui::SliderInt("Scanline strength", &settings->display_scanline_strength, 0, 100, "%d%%", ImGuiSliderFlags_AlwaysClamp);
+        ImGui::EndDisabled();
+
         ImGui::Checkbox("Hide CRTC cursor when unfocused", &settings->hide_cursor_when_unfocused);
 
 #if 1 //BUILD_TYPE_Debug
@@ -3214,6 +3219,9 @@ bool BeebWindow::DoBeebDisplayUI() {
 
             ImGui::SetCursorPos(pos);
             ImVec2 screen_pos = ImGui::GetCursorScreenPos();
+            // TVOutput expands each BBC scanline into two texture rows.
+            m_imgui_stuff->SetScanlineTexture(m_tv_texture, TV_TEXTURE_HEIGHT / 2.f,
+                                             m_settings.display_scanlines ? m_settings.display_scanline_strength / 100.f : 0.f);
             ImGui::Image((ImTextureID)m_tv_texture, size);
 
             if (m_settings.capture_mouse_on_click) {
